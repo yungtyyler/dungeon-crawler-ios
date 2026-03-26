@@ -13,17 +13,37 @@
     Character enemy;
 }
 
-- (void)startGame {
-    player = createPlayer();
-    enemy = createEnemy();
-}
-
 - (int)getPlayerHealth {
     return player.health;
 }
 
 - (int)getEnemyHealth {
     return enemy.health;
+}
+
+- (int)getPlayerLevel {
+    return player.level;
+}
+
+- (int)getPlayerXP {
+    return player.experience;
+}
+
+- (int)getPlayerXPToNextLevel {
+    return player.experienceToLevel;
+}
+
+- (void)awardExperience:(int)amount {
+    gainExperience(player, amount);
+}
+
+- (void)startGame {
+    player = createPlayer();
+    enemy = createEnemy();
+}
+
+- (void)spawnNewEnemy {
+    enemy = createEnemy();
 }
 
 - (NSDictionary *)playerAttack {

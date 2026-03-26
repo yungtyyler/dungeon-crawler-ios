@@ -24,23 +24,54 @@ struct ContentView: View {
     
     @State private var playerHP: Int32 = 0;
     @State private var enemyHP: Int32 = 0;
+    @State private var playerLevel: Int32 = 1;
+    @State private var playerXP: Int32 = 0;
+    @State private var playerXPToNextLevel: Int32 = 100;
+    
     @State private var log: String = "Press Start";
     @State private var gameState: GameState = .notStarted
     
     var body: some View {
         VStack(spacing: 20) {
+            VStack {
+                Text("Level \(playerLevel) Crawler")
+                    .font(.headline)
+                Text("HP: \(playerHP)")
+                Text("XP: \(playerXP) / \(playerXPToNextLevel)")
+                    .font(.caption)
+                    .foregroundColor(.gray)
+            }
+            .padding()
+            .background(Color.blue.opacity(0.1))
+            .cornerRadius(10)
             
-            Text("Player Health: \(playerHP)");
-            Text("Enemy Health: \(enemyHP)");
+            VStack {
+                Text("Enemy")
+                    .font(.headline)
+                Text("HP: \(enemyHP)")
+            }
+            .padding()
+            .background(Color.red.opacity(0.1))
+            .cornerRadius(10)
             
             Text(log)
                 .padding()
             
-            Button("Start Game") {
-                bridge.startGame()
+            Button(gameState == .won ? "Next Battle" : "Start Game") {
+                if gameState == .notStarted || gameState == .lost {
+                    bridge.startGame()
+                    log = "Game Started. Good luck, Crawler!"
+                } else if gameState == .won {
+                    bridge.spawnNewEnemy()
+                    log = "A new enemy approaches!"
+                }
+                
                 playerHP = bridge.getPlayerHealth()
                 enemyHP = bridge.getEnemyHealth()
-                log = "Game Started"
+                playerLevel = bridge.getPlayerLevel()
+                playerXP = bridge.getPlayerXP()
+                playerXPToNextLevel = bridge.getPlayerXPToNextLevel()
+                
                 gameState = .inProgress
             }
             .disabled(gameState == .inProgress)
@@ -89,8 +120,14 @@ struct ContentView: View {
                     log = "💀 You died!"
                     gameState = .lost
                 } else if !bridge.isEnemyAlive() {
-                    log = "🎉 You win!"
+                    bridge.awardExperience(50)
+                    
+                    log = "🎉 You win! Gained 50 XP."
                     gameState = .won
+                    
+                    playerLevel = bridge.getPlayerLevel()
+                    playerXP = bridge.getPlayerXP()
+                    playerXPToNextLevel = bridge.getPlayerXPToNextLevel()
                 }
             }
             .disabled(gameState != .inProgress)

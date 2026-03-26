@@ -7,11 +7,19 @@
 #import <Foundation/Foundation.h>
 
 @interface GameBridge : NSObject
-
-    -(void)startGame;
     
+    // Stat Getters
     -(int)getPlayerHealth;
     -(int)getEnemyHealth;
+
+    -(int)getPlayerLevel;
+    -(int)getPlayerXP;
+    -(int)getPlayerXPToNextLevel;
+
+    // Game Actions
+    -(void)startGame;
+    -(void)spawnNewEnemy;
+    -(void)awardExperience:(int)amount;
 
     - (NSDictionary *)playerAttack;
     - (NSDictionary *)enemyAttack;
